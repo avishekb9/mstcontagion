@@ -1,0 +1,57 @@
+Package: mstcontagion
+Type: Package
+Title: Directed, Scale-Resolved Transfer-Entropy Networks of Cross-Asset
+    Financial Contagion
+Version: 0.1.0
+Date: 2026-07-02
+Authors@R: c(
+    person(given = "Ipsita", family = "Parida", role = "aut",
+           email = "a23hs09014@iitbbs.ac.in",
+           comment = "Indian Institute of Technology Bhubaneswar"),
+    person(given = "Avishek", family = "Bhandari", role = "aut",
+           email = "avishekb@iitbbs.ac.in",
+           comment = "Indian Institute of Technology Bhubaneswar"),
+    person(given = "Hitesh Kumar", family = "Sahu", role = c("aut","cre"),
+           email = "a23hs09012@iitbbs.ac.in",
+           comment = "Indian Institute of Technology Bhubaneswar"))
+Description: Implementation of the directed, scale-resolved contagion
+    framework of Parida, Bhandari and Sahu (2026): maximal-overlap discrete
+    wavelet decomposition (Percival and Walden, 2000, ISBN:9780521685085)
+    feeding a Kraskov-Stoegbauer-Grassberger / Frenzel-Pompe conditional
+    mutual-information transfer-entropy estimator (Kraskov, Stoegbauer and
+    Grassberger, 2004) <doi:10.1103/PhysRevE.69.066138>, tested against
+    length- and spectrum-matched IAAFT surrogate networks (Schreiber and
+    Schmitz, 1996) <doi:10.1103/PhysRevLett.77.635> under Benjamini-Hochberg
+    false-discovery control, conditioned on crisis and tranquil regimes
+    identified endogenously by a Markov-switching model (Hamilton, 1989)
+    <doi:10.2307/1912559>. Includes an independent linear connectedness
+    cross-check (Diebold and Yilmaz, 2012; Barunik and Krehlik, 2018)
+    <doi:10.1016/j.ijforecast.2011.02.006>, and a non-synchronous-trading
+    robustness check that re-estimates the leading sender-receiver pairs on
+    non-overlapping weekly return aggregates. Bundled datasets and
+    replication scripts reproduce the headline findings of Parida, Bhandari
+    and Sahu (2026); the package is general-purpose and accommodates
+    user-supplied return panels.
+License: GPL-3
+Encoding: UTF-8
+LazyData: true
+Depends:
+    R (>= 4.1.0)
+Imports:
+    waveslim,
+    FNN,
+    parallel,
+    vars,
+    frequencyConnectedness,
+    zoo,
+    stats
+Suggests:
+    knitr,
+    rmarkdown,
+    testthat (>= 3.0.0)
+VignetteBuilder: knitr
+RoxygenNote: 7.3.3
+URL: https://github.com/avishekb9/mstcontagion
+BugReports: https://github.com/avishekb9/mstcontagion/issues
+Remotes: tomaskrehlik/frequencyConnectedness
+Config/testthat/edition: 3

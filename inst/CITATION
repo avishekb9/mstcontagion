@@ -1,0 +1,40 @@
+citHeader("To cite the mstcontagion package in publications use:")
+
+bibentry(
+  bibtype  = "Manual",
+  title    = "mstcontagion: Directed, Scale-Resolved Transfer-Entropy Networks of Cross-Asset Financial Contagion",
+  author   = c(
+    person(given = "Ipsita",  family = "Parida"),
+    person(given = "Avishek", family = "Bhandari"),
+    person(given = "Hitesh Kumar", family = "Sahu")
+  ),
+  year     = "2026",
+  note     = "R package version 0.1.0",
+  url      = "https://github.com/avishekb9/mstcontagion",
+  textVersion = paste(
+    "Parida, I., Bhandari, A., & Sahu, H. K. (2026).",
+    "mstcontagion: Directed, Scale-Resolved Transfer-Entropy Networks of",
+    "Cross-Asset Financial Contagion.",
+    "R package version 0.1.0.",
+    "URL: https://github.com/avishekb9/mstcontagion"
+  )
+)
+
+bibentry(
+  bibtype  = "Unpublished",
+  title    = "Directed, Scale-Resolved Information-Flow Networks of Cross-Asset Contagion across Data-Identified Crisis Regimes: A Test of Robust-yet-Fragile Transmission",
+  author   = c(
+    person(given = "Ipsita",  family = "Parida"),
+    person(given = "Avishek", family = "Bhandari"),
+    person(given = "Hitesh Kumar", family = "Sahu")
+  ),
+  year     = "2026",
+  note     = "Working paper, Indian Institute of Technology Bhubaneswar",
+  textVersion = paste(
+    "Parida, I., Bhandari, A., & Sahu, H. K. (2026).",
+    "Directed, Scale-Resolved Information-Flow Networks of Cross-Asset",
+    "Contagion across Data-Identified Crisis Regimes: A Test of",
+    "Robust-yet-Fragile Transmission.",
+    "Working paper, Indian Institute of Technology Bhubaneswar."
+  )
+)

@@ -1,0 +1,93 @@
+---
+title: "Methodology"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Methodology}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+```
+
+## Overview
+
+`mstcontagion` implements the directed, scale-resolved contagion framework of
+Parida, Bhandari and Sahu (2026). The pipeline has four stages, each exposed
+as its own function so any one can be run, inspected, or replaced
+independently:
+
+1. **Regime dating** ([mst_regime_dating()]), an endogenous 2-state Gaussian
+   Markov-switching model on a global stress factor identifies crisis and
+   tranquil episodes, replacing hand-picked calendar windows.
+2. **Wavelet decomposition** ([mst_wavelet_panel()]), a maximal-overlap
+   discrete wavelet transform isolates each asset's return variation at one
+   of four horizons (`D1`-`D4`).
+3. **Directed transfer-entropy network** ([mst_regime_network()]), a
+   Kraskov-Stoegbauer-Grassberger / Frenzel-Pompe conditional
+   mutual-information estimator, pooled within a regime's episodes, tested
+   against IAAFT surrogate networks under node-level Benjamini-Hochberg false
+   discovery control.
+4. **Linear cross-check** ([mst_connectedness()]), an independent
+   Diebold-Yilmaz / Barunik-Krehlik VAR-based connectedness benchmark.
+
+A fifth function, [mst_weekly_robustness()], re-estimates a chosen set of
+directed pairs on non-overlapping weekly return aggregates, to separate
+genuine information transmission from a mechanical non-synchronous-trading
+(timezone) artefact at daily, lag-one resolution.
+
+## Minimal example
+
+```{r example}
+library(mstcontagion)
+
+set.seed(1)
+n <- 400
+x <- rnorm(n)
+y <- numeric(n); y[1] <- rnorm(1)
+for (t in 2:n) y[t] <- 0.7 * x[t - 1] + 0.15 * rnorm(1)
+
+mst_transfer_entropy(x, y, k = 4, lag = 1)
+mst_transfer_entropy(y, x, k = 4, lag = 1)
+```
+
+The forward direction (`x` drives `y`) recovers a clearly positive transfer
+entropy; the reverse direction is close to zero, as it should be for a
+one-way coupling.
+
+## Estimator notes
+
+The KSG/Frenzel-Pompe estimator ([mst_ksg_cmi()]) and the IAAFT surrogate
+generator ([mst_iaaft()]) are the two numerical primitives everything else is
+built on; every other exported function composes them. Both use the max
+(Chebyshev) norm throughout, matching the original KSG (2004) and
+Frenzel-Pompe (2007) formulations. See `vignette("replication")` for a full
+worked reproduction of the paper's headline crisis-regime network.
+
+## References
+
+Kraskov, A., Stoegbauer, H. and Grassberger, P. (2004). Estimating mutual
+information. *Physical Review E*, 69(6), 066138.
+
+Frenzel, S. and Pompe, B. (2007). Partial mutual information for coupling
+analysis of multivariate time series. *Physical Review Letters*, 99(20),
+204101.
+
+Schreiber, T. (2000). Measuring information transfer. *Physical Review
+Letters*, 85(2), 461-464.
+
+Schreiber, T. and Schmitz, A. (1996). Improved surrogate data for
+nonlinearity tests. *Physical Review Letters*, 77(4), 635-638.
+
+Hamilton, J. D. (1989). A new approach to the economic analysis of
+nonstationary time series and the business cycle. *Econometrica*, 57(2),
+357-384.
+
+Diebold, F. X. and Yilmaz, K. (2012). Better to give than to receive:
+predictive directional measurement of volatility spillovers. *International
+Journal of Forecasting*, 28(1), 57-66.
+
+Barunik, J. and Krehlik, T. (2018). Measuring the frequency dynamics of
+financial connectedness and systemic risk. *Journal of Financial
+Econometrics*, 16(2), 271-296.

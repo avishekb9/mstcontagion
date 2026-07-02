@@ -1,0 +1,79 @@
+---
+title: "Replication"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Replication}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+```
+
+This vignette reproduces, on a small surrogate count for speed, the shape of
+the paper's headline crisis-regime finding: a directed transfer-entropy
+network estimated on the bundled 26-market panel, conditioned on the
+data-identified crisis regime. The paper's actual reported numbers use
+`B = 1000` surrogates and the full 26-asset cube; that full run (several
+hours, parallelised) is provided as a standalone script rather than a
+vignette. See `system.file("scripts", package = "mstcontagion")`.
+
+## Load the bundled data
+
+```{r load}
+library(mstcontagion)
+data(returns_prices)
+data(stress_regimes)
+
+dates <- as.Date(returns_prices$date, format = "%d-%m-%Y")
+ret <- as.matrix(returns_prices[, -1])
+storage.mode(ret) <- "double"
+
+w <- apply(ret, 2, function(x) {
+  q <- quantile(x, c(.001, .999)); pmin(pmax(x, q[1]), q[2])
+})
+colnames(w) <- colnames(ret)
+
+crisis_dates <- stress_regimes$date[stress_regimes$crisis]
+length(crisis_dates)
+```
+
+## A small directed network on a subset of assets
+
+The full paper cube is 26x26; for a fast vignette build we take five assets
+that include the paper's headline sender-receiver pair (S&P 500 -> Nikkei
+225).
+
+```{r network}
+subset_assets <- c("S&P 500", "Nikkei 225", "S&P/TSX Composite", "IPC MEXICO", "FTSE 100")
+detail <- mst_wavelet_panel(w[, subset_assets], "D1", winsorise = FALSE)
+
+eps <- mst_cap_episodes(mst_episodes(dates, crisis_dates), budget = 250)
+
+net <- mst_regime_network(detail, eps, k = 4, lag = 1, B = 49, seed = 1)
+round(net$te_obs, 4)
+data.frame(asset = net$assets, net_te = round(net$net_obs, 4), q = round(net$node_q, 3))
+```
+
+With only `B = 49` surrogates this is a fast, illustrative run, not a
+publication-grade inference; the sign and rough magnitude of the
+S&P 500 -> Nikkei 225 edge should already be visible.
+
+## Linear cross-check
+
+```{r linear}
+lin <- mst_connectedness(w[, subset_assets])
+lin$dy12
+```
+
+## Non-synchronous-trading robustness check
+
+```{r robustness}
+rob <- mst_weekly_robustness(
+  w, dates, crisis_dates,
+  pairs = list(c("S&P 500", "Nikkei 225")),
+  B = 49, seed = 1
+)
+rob
+```
